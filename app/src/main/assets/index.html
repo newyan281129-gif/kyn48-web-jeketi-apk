@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KYN48 web jeketi</title>
+  <link rel="icon" href="https://cdn.imagetourls.com/uploads/tyImg/r2LoJxoC.jpg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            jkt: {
+              bg: '#0b090c',
+              card: '#151017',
+              cardHover: '#1d1620',
+              border: '#2b1e30',
+              pink: '#ec4899',
+              pinkBright: '#f472b6',
+              pinkDeep: '#be185d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-jkt-bg text-zinc-100 min-h-screen antialiased selection:bg-pink-500/30 selection:text-pink-200">
+  <!-- Header & Navigation -->
+  <header class="sticky top-0 z-30 bg-jkt-bg/90 backdrop-blur-md border-b border-jkt-border">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center min-w-0" style="gap: 10px;">
+          <img
+            src="https://cdn.imagetourls.com/uploads/tyImg/r2LoJxoC.jpg"
+            alt="Logo KYN48 web jeketi"
+            onerror="this.style.display='none'"
+            style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid #ff2d78;box-shadow:0 0 12px rgba(255,45,120,0.45);flex-shrink:0;"
+          />
+          <div class="min-w-0">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white truncate">KYN48 web jeketi</h1>
+            <p class="text-xs text-zinc-400 truncate">Live stream, siaran terbaru &amp; berita resmi</p>
+          </div>
+        </div>
+        <button
+          id="refresh-btn"
+          type="button"
+          onclick="refreshCurrentTab()"
+          class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-jkt-card hover:bg-jkt-cardHover text-pink-300 border border-pink-500/40 transition-all cursor-pointer active:scale-95"
+        >
+          <span id="refresh-icon" class="inline-block">&#8635;</span>
+          <span>Refresh</span>
+        </button>
+      </div>
+
+      <!-- 5 Tabs Navigation (Scrollable horizontal di HP) -->
+      <nav aria-label="Tab utama" class="flex items-center gap-2 mt-4 overflow-x-auto pb-1">
+        <button
+          id="tab-live"
+          type="button"
+          onclick="switchTab('live')"
+          class="tab-btn shrink-0 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all cursor-pointer bg-pink-600 text-white shadow-md shadow-pink-600/25"
+        >
+          <span class="w-2 h-2 rounded-full bg-white animate-ping"></span>
+          <span>Live</span>
+        </button>
+        <button
+          id="tab-recent"
+          type="button"
+          onclick="switchTab('recent')"
+          class="tab-btn shrink-0 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all cursor-pointer bg-jkt-card text-zinc-300 hover:bg-jkt-cardHover hover:text-white border border-jkt-border"
+        >
+          <span>Recent</span>
+        </button>
+        <button
+          id="tab-berita"
+          type="button"
+          onclick="switchTab('berita')"
+          class="tab-btn shrink-0 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all cursor-pointer bg-jkt-card text-zinc-300 hover:bg-jkt-cardHover hover:text-white border border-jkt-border"
+        >
+          <span>Berita</span>
+        </button>
+        <button
+          id="tab-jadwal"
+          type="button"
+          onclick="switchTab('jadwal')"
+          class="tab-btn shrink-0 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all cursor-pointer bg-jkt-card text-zinc-300 hover:bg-jkt-cardHover hover:text-white border border-jkt-border"
+        >
+          <span>Jadwal</span>
+        </button>
+        <button
+          id="tab-musik"
+          type="button"
+          onclick="switchTab('musik')"
+          class="tab-btn shrink-0 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all cursor-pointer bg-jkt-card text-zinc-300 hover:bg-jkt-cardHover hover:text-white border border-jkt-border"
+        >
+          <span>Musik</span>
+        </button>
+        <button
+          id="tab-youtube"
+          type="button"
+          onclick="switchTab('youtube')"
+          class="tab-btn shrink-0 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all cursor-pointer bg-jkt-card text-zinc-300 hover:bg-jkt-cardHover hover:text-white border border-jkt-border"
+        >
+          <span>YouTube</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+    <!-- Kotak Error Global (window.onerror / onunhandledrejection) -->
+    <div id="global-error-banner" class="hidden mb-5 rounded-2xl bg-red-950/60 border border-red-500/60 p-4 text-red-100 shadow-lg">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-bold text-red-300">Terjadi Error JavaScript</p>
+          <pre id="global-error-text" class="mt-2 text-xs text-red-200 whitespace-pre-wrap break-words font-mono"></pre>
+        </div>
+        <button
+          type="button"
+          onclick="hideGlobalError()"
+          class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold bg-red-500/20 hover:bg-red-500/40 text-red-200 cursor-pointer"
+        >
+          Tutup
+        </button>
+      </div>
+    </div>
+
+    <!-- Section Header -->
+    <div class="flex items-center justify-between gap-3 mb-5">
+      <div class="min-w-0">
+        <h2 id="section-title" class="text-lg sm:text-xl font-bold text-white">Sedang Live</h2>
+        <p id="section-meta" class="text-xs sm:text-sm text-zinc-400 mt-0.5">Daftar member yang sedang melakukan siaran langsung</p>
+        <p id="live-debug" class="hidden text-[11px] font-mono text-pink-300/80 mt-1 break-words"></p>
+      </div>
+      <span id="status-badge" class="shrink-0 px-3 py-1 rounded-full text-xs font-semibold bg-pink-500/15 text-pink-300 border border-pink-500/30">
+        Siap
+      </span>
+    </div>
+
+    <!-- Single visible container untuk semua tab -->
+    <section id="content" aria-live="polite" style="display:block;min-height:200px;" class="w-full text-zinc-100"></section>
+  </main>
+
+  <!-- Sticky Audio Player (Tab Musik) -->
+  <div id="music-player-bar" class="hidden fixed bottom-0 left-0 right-0 z-40 bg-jkt-card/95 backdrop-blur-md border-t border-pink-500/40 shadow-2xl">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-2">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+        <div class="flex items-center justify-between gap-2 min-w-0 sm:w-1/3">
+          <div class="min-w-0">
+            <p class="text-[10px] uppercase tracking-wider font-bold text-pink-400">Sedang Diputar</p>
+            <p id="music-player-title" class="text-sm font-semibold text-white truncate">-</p>
+          </div>
+          <button
+            type="button"
+            onclick="closeMusicPlayer()"
+            class="sm:hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-300 cursor-pointer shrink-0"
+          >
+            Tutup
+          </button>
+        </div>
+        <div class="flex items-center gap-3 flex-1 min-w-0">
+          <audio id="music-audio-el" controls autoplay class="w-full h-9"></audio>
+          <button
+            type="button"
+            onclick="closeMusicPlayer()"
+            class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-zinc-300 cursor-pointer shrink-0"
+          >
+            Tutup
+          </button>
+        </div>
+      </div>
+      <!-- Panel Lirik (Karaoke / Plain) -->
+      <div id="music-lyrics-box" class="hidden max-h-28 overflow-y-auto rounded-xl bg-black/40 border border-jkt-border px-3 py-2 text-center space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- Modal Embed YouTube -->
+  <div id="yt-modal" style="display:none;pointer-events:none;" class="fixed inset-0 z-50 items-center justify-center bg-black/80 backdrop-blur-sm p-4" onclick="if(event.target===this) closeYoutubeModal()">
+    <div class="w-full max-w-3xl rounded-2xl bg-jkt-card border border-pink-500/40 overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-jkt-border">
+        <p class="text-xs font-bold uppercase tracking-wider text-pink-400">Putar Video YouTube</p>
+        <button
+          type="button"
+          onclick="closeYoutubeModal()"
+          aria-label="Tutup video"
+          class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-pink-600 text-zinc-200 hover:text-white font-bold text-sm flex items-center justify-center transition-colors cursor-pointer"
+        >
+          &times;
+        </button>
+      </div>
+      <div class="relative w-full aspect-video bg-black">
+        <iframe
+          id="yt-modal-iframe"
+          class="w-full h-full border-0"
+          src=""
+          title="YouTube video player"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+      <div class="px-4 py-3 bg-jkt-card">
+        <p id="yt-modal-title" class="text-sm sm:text-base font-bold text-white line-clamp-2"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Live HLS Player -->
+  <div id="live-modal" style="display:none;pointer-events:none;" class="fixed inset-0 z-50 items-center justify-center bg-black/80 backdrop-blur-sm p-4" onclick="if(event.target===this) closeLiveModal()">
+    <div class="w-full max-w-3xl rounded-2xl bg-jkt-card border border-pink-500/40 overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-jkt-border">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-pink-600 text-white shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+            LIVE
+          </span>
+          <p id="live-modal-title" class="text-xs sm:text-sm font-bold text-white truncate">Live Stream</p>
+        </div>
+        <button
+          type="button"
+          onclick="closeLiveModal()"
+          aria-label="Tutup live player"
+          class="w-8 h-8 rounded-lg bg-zinc-800 hover:bg-pink-600 text-zinc-200 hover:text-white font-bold text-sm flex items-center justify-center transition-colors cursor-pointer shrink-0"
+        >
+          &times;
+        </button>
+      </div>
+      <div class="relative w-full aspect-video bg-black flex items-center justify-center">
+        <video id="live-video-el" controls autoplay playsinline class="w-full h-full bg-black"></video>
+        <p id="live-modal-empty" class="hidden absolute inset-0 flex items-center justify-center text-sm font-semibold text-zinc-300 bg-black/90">
+          Stream tidak tersedia
+        </p>
+      </div>
+      <div class="px-4 py-2 bg-black/60 border-t border-jkt-border text-[11px] font-mono text-pink-300/80 space-y-0.5 break-all">
+        <p id="live-modal-debug-url">URL: -</p>
+        <p id="live-modal-debug-err" class="hidden text-rose-300"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 py-8 pb-28 mt-8 border-t border-jkt-border text-center text-xs text-zinc-500">
+    KYN48 web jeketi &bull; Data bersumber dari api.jkt48connect.app
+  </footer>
+
+  <script>
+    // Konfigurasi utama API
+    const KEY = "jkc_a66a2033617783b0ebb240956068d274c59f3160";
+    const BASE_URL = "https://api.jkt48connect.app";
+
+    /**
+     * Menampilkan indikator "Memuat..." di container konten utama.
+     */
+    function renderLoading() {
+      const area = document.getElementById("content");
+      if (!area) return;
+      area.innerHTML = `
+        <div class="flex flex-col items-center justify-center py-16 px-4 rounded-2xl bg-jkt-card border border-jkt-border">
+          <div class="w-8 h-8 rounded-full border-2 border-pink-500/30 border-t-pink-500 animate-spin mb-3"></div>
+          <p class="text-sm font-semibold text-pink-300">Memuat...</p>
+        </div>
+      `;
+    }
+
+    /**
+     * Fetch langsung dengan header X-API-Key (alias untuk tab Musik & YouTube).
+     */
+    async function ambilDirect(url) {
+      return ambil(url);
+    }
+
+    /**
+     * Placeholder aman untuk debug DOM (sudah dinonaktifkan).
+     */
+    function appendDomDebug(area) {
+      return;
+    }
+
+    const ENDPOINTS = {
+      live: `${BASE_URL}/api/now_live?group=jkt48`,
+      recent: `${BASE_URL}/api/recent?page=1&perpage=10`,
+      berita: `${BASE_URL}/api/news?page=1&perpage=10`,
+      jadwal: `${BASE_URL}/api/theater`,
+      musik: `${BASE_URL}/api/music/search?q=JKT48&mode=auto`,
+      youtube: `${BASE_URL}/api/jkt48_youtube`,
+    };
+
+    const TAB_META = {
+      live: {
+        title: "Sedang Live",
+        subtitle: "Daftar member yang sedang melakukan siaran langsung",
+        emptyText: "Tidak ada yang live saat ini",
+      },
+      recent: {
+        title: "Recent Broadcast",
+        subtitle: "Riwayat siaran terbaru yang baru saja selesai",
+        emptyText: "Belum ada data siaran terbaru yang tersedia.",
+      },
+      berita: {
+        title: "Berita Terbaru",
+        subtitle: "Informasi dan pengumuman resmi terbaru",
+        emptyText: "Belum ada berita terbaru yang dapat ditampilkan.",
+      },
+      jadwal: {
+        title: "Jadwal Theater",
+        subtitle: "Jadwal pertunjukan theater JKT48 terbaru",
+        emptyText: "Belum ada jadwal",
+      },
+      musik: {
+        title: "Musik JKT48",
+        subtitle: "Cari dan putar lagu langsung dari katalog musik",
+        emptyText: "Lagu tidak ditemukan.",
+      },
+      youtube: {
+        title: "YouTube JKT48",
+        subtitle: "Video terbaru dari kanal YouTube resmi",
+        emptyText: "Belum ada video YouTube yang tersedia.",
+      },
+    };
+
+    let activeTab = "live";
+    let isLoading = false;
+    let musicQuery = "JKT48";
+    let musicInitialized = false;
+    let syncedLyrics = [];
+    let lastActiveLyricIdx = -1;
+    let lastLiveHttpStatus = "-";
+    let activeHls = null;
+
+    /**
+     * Helper untuk mengekstrak teks aman dari string atau object agar tidak muncul [object Object].
+     */
+    function teks(v) {
+      if (v === null || v === undefined) return "";
+      if (typeof v === "string") return v.trim();
+      if (typeof v === "number") return String(v);
+      if (typeof v === "object") {
+        const candidate = v.title || v.name || v.text || "";
+        return typeof candidate === "string" ? candidate.trim() : "";
+      }
+      return "";
+    }
+
+    /**
+     * Mengekstrak VIDEO_ID YouTube dari field videoId/id atau URL (v= / youtu.be/).
+     */
+    function extractYoutubeId(video) {
+      const directId = pickField(video, ["videoId", "id"], "");
+      if (typeof directId === "string" && directId.trim() && !directId.includes("/")) {
+        return directId.trim();
+      }
+      const url = pickField(video, ["url", "link"], "");
+      if (typeof url === "string" && url) {
+        const vMatch = url.match(/[?&]v=([^&#]+)/);
+        if (vMatch && vMatch[1]) return vMatch[1];
+        const shortMatch = url.match(/youtu\.be\/([^?&#/]+)/);
+        if (shortMatch && shortMatch[1]) return shortMatch[1];
+        const embedMatch = url.match(/embed\/([^?&#/]+)/);
+        if (embedMatch && embedMatch[1]) return embedMatch[1];
+      }
+      return "";
+    }
+
+    /**
+     * Menampilkan error runtime pada kotak merah di atas konten.
+     */
+    function showGlobalError(message) {
+      const banner = document.getElementById("global-error-banner");
+      const textEl = document.getElementById("global-error-text");
+      if (!banner || !textEl) return;
+      textEl.textContent = String(message || "Unknown runtime error");
+      banner.classList.remove("hidden");
+    }
+
+    function hideGlobalError() {
+      const banner = document.getElementById("global-error-banner");
+      if (banner) banner.classList.add("hidden");
+    }
+
+    window.onerror = function (msg, source, lineno, colno, error) {
+      const detail = error && error.stack ? error.stack : `${msg} (${source}:${lineno}:${colno})`;
+      showGlobalError(detail);
+      return false;
+    };
+
+    window.onunhandledrejection = function (event) {
+      const reason = event && event.reason ? (event.reason.message || String(event.reason)) : "Unhandled Promise Rejection";
+      showGlobalError(reason);
+    };
+
+    /**
+     * Fetch LANGSUNG satu kali ke api.jkt48connect.app dengan query apikey=KEY (tanpa header X-API-Key dan tanpa proxy) serta batas waktu 15 detik.
+     */
+    async function ambil(url) {
+      const debugEl = document.getElementById("live-debug");
+      if (debugEl) {
+        debugEl.textContent = "";
+        debugEl.classList.add("hidden");
+      }
+
+      const separator = url.includes("?") ? "&" : "?";
+      const finalUrl = `${url}${separator}apikey=${encodeURIComponent(KEY)}`;
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      try {
+        const res = await fetch(finalUrl, {
+          signal: controller.signal,
+        });
+        clearTimeout(timeoutId);
+        lastLiveHttpStatus = res.status;
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} ${res.statusText}`);
+        }
+        const text = await res.text();
+        return JSON.parse(text);
+      } catch (err) {
+        clearTimeout(timeoutId);
+        const msg = err && err.name === "AbortError" ? "Timeout 15 detik" : (err.message || String(err));
+        throw new Error(msg);
+      }
+    }
+
+    /**
+     * Membuka modal player HLS untuk tab Live dan Recent Replay.
+     */
+    function openLiveModal(streamUrl, memberName) {
+      const modal = document.getElementById("live-modal");
+      const videoEl = document.getElementById("live-video-el");
+      const titleEl = document.getElementById("live-modal-title");
+      const emptyEl = document.getElementById("live-modal-empty");
+      const debugUrlEl = document.getElementById("live-modal-debug-url");
+      const debugErrEl = document.getElementById("live-modal-debug-err");
+      if (!modal || !videoEl) return;
+
+      if (activeHls) {
+        try { activeHls.destroy(); } catch (e) {}
+        activeHls = null;
+      }
+
+      if (titleEl) titleEl.textContent = memberName || "Live Stream";
+      if (debugUrlEl) debugUrlEl.textContent = `URL: ${streamUrl || "-"}`;
+      if (debugErrEl) {
+        debugErrEl.textContent = "";
+        debugErrEl.classList.add("hidden");
+      }
+
+      if (!streamUrl) {
+        videoEl.pause();
+        videoEl.removeAttribute("src");
+        videoEl.load();
+        if (emptyEl) emptyEl.classList.remove("hidden");
+      } else {
+        if (emptyEl) emptyEl.classList.add("hidden");
+        if (window.Hls && Hls.isSupported()) {
+          activeHls = new Hls();
+          activeHls.on(Hls.Events.ERROR, function (event, data) {
+            if (debugErrEl && data) {
+              debugErrEl.textContent = `HLS Error: type=${data.type || "-"}, details=${data.details || "-"}`;
+              debugErrEl.classList.remove("hidden");
+            }
+          });
+          activeHls.loadSource(streamUrl);
+          activeHls.attachMedia(videoEl);
+          activeHls.on(Hls.Events.MANIFEST_PARSED, function () {
+            videoEl.play().catch(() => {});
+          });
+        } else {
+          videoEl.src = streamUrl;
+          videoEl.play().catch(() => {});
+        }
+      }
+
+      modal.style.display = "flex";
+      modal.style.pointerEvents = "auto";
+    }
+
+    /**
+     * Memutar replay pada tab Recent (langsung atau fetch detail /api/recent/{data_id}).
+     */
+    async function openRecentReplay(dataId, directUrl, memberName) {
+      if (directUrl) {
+        openLiveModal(directUrl, memberName || "Replay");
+        return;
+      }
+      if (!dataId) {
+        openLiveModal("", memberName || "Replay sedang pending");
+        return;
+      }
+      openLiveModal("", `Memuat replay: ${memberName || dataId}`);
+      const emptyEl = document.getElementById("live-modal-empty");
+      if (emptyEl) {
+        emptyEl.textContent = "Memuat replay...";
+        emptyEl.classList.remove("hidden");
+      }
+      try {
+        const detail = await ambil(`${BASE_URL}/api/recent/${encodeURIComponent(dataId)}`);
+        const d = detail && detail.data && typeof detail.data === "object" ? detail.data : detail;
+        const streamUrl =
+          (d && d.playback && d.playback.stream_url) ||
+          (d && d.recording_session && d.recording_session.stream_url) ||
+          (d && d.youtube_replay && Array.isArray(d.youtube_replay.videos) && d.youtube_replay.videos[0] && d.youtube_replay.videos[0].stream_url) ||
+          "";
+        if (streamUrl) {
+          if (emptyEl) emptyEl.textContent = "Stream tidak tersedia";
+          openLiveModal(streamUrl, memberName || "Replay");
+        } else {
+          if (emptyEl) {
+            emptyEl.textContent = "Replay sedang pending";
+            emptyEl.classList.remove("hidden");
+          }
+        }
+      } catch (err) {
+        if (emptyEl) {
+          emptyEl.textContent = "Replay sedang pending";
+          emptyEl.classList.remove("hidden");
+        }
+        const debugErrEl = document.getElementById("live-modal-debug-err");
+        if (debugErrEl) {
+          debugErrEl.textContent = `Detail Error: ${err && err.message ? err.message : String(err)}`;
+          debugErrEl.classList.remove("hidden");
+        }
+      }
+    }
+
+    /**
+     * Menutup modal player HLS dan membersihkan resource video.
+     */
+    function closeLiveModal() {
+      const modal = document.getElementById("live-modal");
+      const videoEl = document.getElementById("live-video-el");
+      const emptyEl = document.getElementById("live-modal-empty");
+      const debugErrEl = document.getElementById("live-modal-debug-err");
+      if (activeHls) {
+        try { activeHls.destroy(); } catch (e) {}
+        activeHls = null;
+      }
+      if (videoEl) {
+        videoEl.pause();
+        videoEl.removeAttribute("src");
+        videoEl.load();
+      }
+      if (emptyEl) {
+        emptyEl.textContent = "Stream tidak tersedia";
+        emptyEl.classList.add("hidden");
+      }
+      if (debugErrEl) {
+        debugErrEl.textContent = "";
+        debugErrEl.classList.add("hidden");
+      }
+      if (modal) {
+        modal.style.display = "none";
+        modal.style.pointerEvents = "none";
+      }
+    }
+
+    /**
+     * Memuat semua lagu JKT48 dan mengelompokkannya berdasarkan album.
+     */
+    async function loadMusicData() {
+      isLoading = true;
+      renderLoading();
+
+      const refreshIcon = document.getElementById("refresh-icon");
+      const statusBadge = document.getElementById("status-badge");
+      if (refreshIcon) refreshIcon.classList.add("animate-spin");
+      if (statusBadge) statusBadge.textContent = "Memuat...";
+
+      try {
+        const data = await ambilDirect(ENDPOINTS.musik);
+        if (activeTab !== "musik") return;
+
+        const tracks = Array.isArray(data)
+          ? data
+          : (data && Array.isArray(data.tracks) ? data.tracks : (data && Array.isArray(data.data) ? data.data : []));
+
+        if (tracks.length === 0) {
+          renderEmpty(TAB_META.musik.emptyText);
+        } else {
+          renderMusicTracks(tracks);
+        }
+        if (statusBadge) statusBadge.textContent = `Total: ${tracks.length}`;
+      } catch (err) {
+        if (activeTab !== "musik") return;
+        const msg = err && err.message ? err.message : "Gagal memuat musik.";
+        if (msg.includes("503")) {
+          const area = document.getElementById("content");
+          area.innerHTML = `
+            <div class="rounded-2xl bg-rose-950/30 border border-rose-500/40 p-6 text-center">
+              <p class="text-sm sm:text-base font-bold text-rose-300">Server musik lagi bermasalah</p>
+              <button
+                type="button"
+                onclick="loadMusicData()"
+                class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-pink-600 hover:bg-pink-500 text-white transition-colors cursor-pointer"
+              >
+                Coba Lagi
+              </button>
+            </div>
+          `;
+        } else {
+          renderError(msg);
+        }
+        if (statusBadge) statusBadge.textContent = "Error";
+      } finally {
+        isLoading = false;
+        if (refreshIcon) refreshIcon.classList.remove("animate-spin");
+      }
+    }
+
+    /**
+     * Merender daftar lagu dikelompokkan per album.
+     */
+    function renderMusicTracks(tracks) {
+      const area = document.getElementById("content");
+      const fallbackImg = "https://placehold.co/120x120/1f1424/f472b6?text=48";
+      const groups = {};
+
+      tracks.forEach((track) => {
+        const albumName = teks(pickField(track, ["album", "album_name"], "")) || "Single / Lainnya";
+        if (!groups[albumName]) groups[albumName] = [];
+        groups[albumName].push(track);
+      });
+
+      const sectionsHtml = Object.keys(groups).map((albumName) => {
+        const itemsHtml = groups[albumName].map((track) => {
+          const id = pickField(track, ["id", "track_id"], "");
+          const title = teks(pickField(track, ["title", "name"], "")) || "Tanpa Judul";
+          const artist = teks(pickField(track, ["artist", "artists"], "")) || "JKT48";
+          const img = pickField(track, ["image", "thumbnail", "cover"], fallbackImg);
+          const safeId = escapeHtml(id).replace(/'/g, "\\'");
+          const safeTitle = escapeHtml(title).replace(/'/g, "\\'");
+
+          return `
+            <div
+              role="button"
+              tabindex="0"
+              onclick="playMusicTrack('${safeId}', '${safeTitle}')"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();playMusicTrack('${safeId}', '${safeTitle}');}"
+              class="flex items-center gap-3 p-3 rounded-xl bg-jkt-card hover:bg-jkt-cardHover border border-jkt-border hover:border-pink-500/50 transition-all cursor-pointer"
+            >
+              <img
+                src="${escapeHtml(img)}"
+                alt="${escapeHtml(title)}"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='${fallbackImg}';"
+                class="w-12 h-12 rounded-lg object-cover shrink-0 bg-zinc-900"
+              />
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-bold text-white truncate">${escapeHtml(title)}</p>
+                <p class="text-xs text-zinc-400 truncate mt-0.5">${escapeHtml(artist)}</p>
+              </div>
+              <span class="shrink-0 w-8 h-8 rounded-full bg-pink-600/20 text-pink-300 flex items-center justify-center text-xs font-bold">&#9654;</span>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="mb-6">
+            <h3 class="text-sm sm:text-base font-bold text-pink-300 mb-3 pb-1.5 border-b border-jkt-border">${escapeHtml(albumName)}</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${itemsHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      area.innerHTML = sectionsHtml;
+      appendDomDebug(area);
+    }
+
+    /**
+     * Memanggil detail lagu berdasarkan id, memutar audio.url, dan menampilkan lirik (synced/plain).
+     */
+    async function playMusicTrack(id, title) {
+      const playerBar = document.getElementById("music-player-bar");
+      const titleEl = document.getElementById("music-player-title");
+      const audioEl = document.getElementById("music-audio-el");
+      const lyricsBox = document.getElementById("music-lyrics-box");
+
+      syncedLyrics = [];
+      lastActiveLyricIdx = -1;
+      if (lyricsBox) {
+        lyricsBox.innerHTML = "";
+        lyricsBox.classList.add("hidden");
+      }
+
+      if (playerBar) playerBar.classList.remove("hidden");
+      if (titleEl) titleEl.textContent = `Memuat: ${title}`;
+
+      try {
+        const data = await ambilDirect(`${BASE_URL}/api/music/${encodeURIComponent(id)}`);
+        const audioUrl = data && data.audio && data.audio.url ? data.audio.url : "";
+        if (!audioUrl) {
+          throw new Error("URL audio tidak ditemukan pada respons server.");
+        }
+        if (titleEl) titleEl.textContent = title;
+        if (audioEl) {
+          audioEl.src = audioUrl;
+          audioEl.play().catch(() => {});
+        }
+
+        // Tampilkan lirik jika tersedia
+        const lyrics = data && data.lyrics ? data.lyrics : null;
+        if (lyricsBox && lyrics) {
+          if (Array.isArray(lyrics.synced) && lyrics.synced.length > 0) {
+            syncedLyrics = lyrics.synced
+              .map((line) => ({
+                time: Number(line.time ?? 0),
+                text: teks(line.text ?? line),
+              }))
+              .filter((line) => line.text !== "");
+            if (syncedLyrics.length > 0) {
+              lyricsBox.innerHTML = syncedLyrics
+                .map(
+                  (line, idx) =>
+                    `<p id="lyric-line-${idx}" class="text-xs text-zinc-400 transition-colors duration-200">${escapeHtml(line.text)}</p>`
+                )
+                .join("");
+              lyricsBox.classList.remove("hidden");
+            }
+          } else if (lyrics.plain && typeof lyrics.plain === "string" && lyrics.plain.trim()) {
+            lyricsBox.innerHTML = `<pre class="text-xs text-zinc-300 whitespace-pre-wrap font-sans leading-relaxed">${escapeHtml(lyrics.plain.trim())}</pre>`;
+            lyricsBox.classList.remove("hidden");
+          }
+        }
+      } catch (err) {
+        const msg = err && err.message ? err.message : "Error";
+        const is503 = msg.includes("503");
+        if (is503) {
+          if (titleEl) titleEl.textContent = "Server musik lagi bermasalah, coba lagi nanti";
+          if (lyricsBox) {
+            lyricsBox.innerHTML = `
+              <div class="flex items-center justify-center gap-3 py-1">
+                <span class="text-xs text-rose-300">Server musik lagi bermasalah, coba lagi nanti</span>
+                <button
+                  type="button"
+                  onclick="playMusicTrack('${escapeHtml(id).replace(/'/g, "\\'")}', '${escapeHtml(title).replace(/'/g, "\\'")}')"
+                  class="px-3 py-1 rounded-lg text-xs font-semibold bg-pink-600 hover:bg-pink-500 text-white cursor-pointer"
+                >
+                  Coba Lagi
+                </button>
+              </div>
+            `;
+            lyricsBox.classList.remove("hidden");
+          }
+        } else {
+          showGlobalError(`Gagal memutar lagu "${title}": ${msg}`);
+          if (titleEl) titleEl.textContent = `Gagal memuat: ${title}`;
+        }
+      }
+    }
+
+    /**
+     * Menutup pemutar musik yang menempel di bawah layar.
+     */
+    function closeMusicPlayer() {
+      const playerBar = document.getElementById("music-player-bar");
+      const audioEl = document.getElementById("music-audio-el");
+      const lyricsBox = document.getElementById("music-lyrics-box");
+      syncedLyrics = [];
+      lastActiveLyricIdx = -1;
+      if (lyricsBox) {
+        lyricsBox.innerHTML = "";
+        lyricsBox.classList.add("hidden");
+      }
+      if (audioEl) {
+        audioEl.pause();
+        audioEl.removeAttribute("src");
+        audioEl.load();
+      }
+      if (playerBar) playerBar.classList.add("hidden");
+    }
+
+    /**
+     * Membuka modal embed YouTube tanpa membuka tab baru.
+     */
+    function openYoutubeModal(videoId, title) {
+      const modal = document.getElementById("yt-modal");
+      const iframe = document.getElementById("yt-modal-iframe");
+      const titleEl = document.getElementById("yt-modal-title");
+      if (!modal || !iframe) return;
+      iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1`;
+      if (titleEl) titleEl.textContent = title || "";
+      modal.style.display = "flex";
+      modal.style.pointerEvents = "auto";
+    }
+
+    /**
+     * Menutup modal embed YouTube dan menghentikan video.
+     */
+    function closeYoutubeModal() {
+      const modal = document.getElementById("yt-modal");
+      const iframe = document.getElementById("yt-modal-iframe");
+      if (iframe) iframe.src = "";
+      if (modal) {
+        modal.style.display = "none";
+        modal.style.pointerEvents = "none";
+      }
+    }
+
+    /**
+     * Memuat daftar video YouTube JKT48 langsung dengan header X-API-Key.
+     */
+    async function loadYoutubeData() {
+      isLoading = true;
+      renderLoading();
+
+      const refreshIcon = document.getElementById("refresh-icon");
+      const statusBadge = document.getElementById("status-badge");
+      if (refreshIcon) refreshIcon.classList.add("animate-spin");
+      if (statusBadge) statusBadge.textContent = "Memuat...";
+
+      try {
+        const data = await ambilDirect(ENDPOINTS.youtube);
+        if (activeTab !== "youtube") return;
+
+        const videos = Array.isArray(data)
+          ? data
+          : (data && Array.isArray(data.data) ? data.data : []);
+
+        if (videos.length === 0) {
+          renderEmpty(TAB_META.youtube.emptyText);
+        } else {
+          renderYoutubeVideos(videos);
+        }
+        if (statusBadge) statusBadge.textContent = `Total: ${videos.length}`;
+      } catch (err) {
+        if (activeTab !== "youtube") return;
+        renderError(err && err.message ? err.message : "Gagal memuat video YouTube.");
+        if (statusBadge) statusBadge.textContent = "Error";
+      } finally {
+        isLoading = false;
+        if (refreshIcon) refreshIcon.classList.remove("animate-spin");
+      }
+    }
+
+    /**
+     * Merender kartu-kartu video YouTube.
+     */
+    function renderYoutubeVideos(videos) {
+      const area = document.getElementById("content");
+      const fallbackImg = "https://placehold.co/600x340/1f1424/f472b6?text=YouTube";
+
+      const cardsHtml = videos.map((video) => {
+        const title = pickField(video, ["title"], "Tanpa Judul");
+        const channelTitle = pickField(video, ["channelTitle", "channel"], "");
+        const date = formatDate(pickField(video, ["date", "publishedAt"], ""));
+        const videoId = extractYoutubeId(video);
+
+        let thumb = fallbackImg;
+        const t = video && video.thumbnails;
+        if (typeof t === "string" && t) {
+          thumb = t;
+        } else if (t && typeof t === "object") {
+          thumb = pickField(t, ["maxres.url", "high.url", "medium.url", "default.url", "url"], fallbackImg);
+        } else {
+          thumb = pickField(video, ["thumbnail", "image"], fallbackImg);
+        }
+
+        const safeId = escapeHtml(videoId).replace(/'/g, "\\'");
+        const safeTitle = escapeHtml(title).replace(/'/g, "\\'");
+        const clickAttrs = videoId
+          ? `role="button" tabindex="0" onclick="openYoutubeModal('${safeId}', '${safeTitle}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openYoutubeModal('${safeId}', '${safeTitle}');}"`
+          : "";
+
+        return `
+          <article ${clickAttrs} class="group ${videoId ? "cursor-pointer" : ""} flex flex-col rounded-2xl bg-jkt-card hover:bg-jkt-cardHover border border-jkt-border hover:border-pink-500/50 overflow-hidden transition-all shadow-sm">
+            <div class="relative aspect-video w-full bg-zinc-900 overflow-hidden">
+              <img
+                src="${escapeHtml(thumb)}"
+                alt="${escapeHtml(title)}"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='${fallbackImg}';"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+              <span class="absolute top-3 left-3 inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-600 text-white shadow">
+                YouTube
+              </span>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-white line-clamp-2 group-hover:text-pink-300 transition-colors">${escapeHtml(title)}</h3>
+                ${channelTitle ? `<p class="text-xs text-zinc-400 mt-1.5 truncate">${escapeHtml(channelTitle)}</p>` : ""}
+              </div>
+              ${date ? `<p class="text-[11px] text-pink-300/80 mt-2.5 font-medium">${escapeHtml(date)}</p>` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      area.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">${cardsHtml}</div>`;
+      appendDomDebug(area);
+    }
+
+    /**
+     * Mengekstrak array item dari berbagai kemungkinan struktur respons API.
+     */
+    function extractList(data, tabKey) {
+      if (!data) return [];
+      if (Array.isArray(data)) return data;
+
+      if (tabKey === "berita" && Array.isArray(data.news)) {
+        return data.news;
+      }
+      if (tabKey === "recent" && Array.isArray(data.recents)) {
+        return data.recents;
+      }
+      if (tabKey === "jadwal") {
+        if (Array.isArray(data.data)) return data.data;
+        if (Array.isArray(data.shows)) return data.shows;
+        if (Array.isArray(data.theater)) return data.theater;
+        if (Array.isArray(data.items)) return data.items;
+        return [];
+      }
+      if (tabKey === "live") {
+        if (Array.isArray(data.data)) return data.data;
+        if (Array.isArray(data.result)) return data.result;
+        if (Array.isArray(data.results)) return data.results;
+        if (Array.isArray(data.items)) return data.items;
+        if (Array.isArray(data.live)) return data.live;
+        if (Array.isArray(data.lives)) return data.lives;
+        if (Array.isArray(data.now_live)) return data.now_live;
+        return [];
+      }
+
+      if (Array.isArray(data.data)) return data.data;
+      if (Array.isArray(data.lives)) return data.lives;
+      if (Array.isArray(data.now_live)) return data.now_live;
+      if (Array.isArray(data.live)) return data.live;
+      if (Array.isArray(data.recents)) return data.recents;
+      if (Array.isArray(data.recent)) return data.recent;
+      if (Array.isArray(data.news)) return data.news;
+      if (Array.isArray(data.items)) return data.items;
+      if (Array.isArray(data.results)) return data.results;
+
+      if (data.data && typeof data.data === "object") {
+        if (Array.isArray(data.data.recents)) return data.data.recents;
+        if (Array.isArray(data.data.lives)) return data.data.lives;
+        if (Array.isArray(data.data.now_live)) return data.data.now_live;
+        if (Array.isArray(data.data.news)) return data.data.news;
+        if (Array.isArray(data.data.live)) return data.data.live;
+        if (Array.isArray(data.data.recent)) return data.data.recent;
+      }
+
+      return [];
+    }
+
+    /**
+     * Memuat data untuk tab Live, Recent, dan Berita melalui fungsi ambil().
+     */
+    async function loadTabData(tabKey) {
+      isLoading = true;
+      renderLoading();
+
+      const refreshIcon = document.getElementById("refresh-icon");
+      const statusBadge = document.getElementById("status-badge");
+      const liveDebug = document.getElementById("live-debug");
+      if (refreshIcon) refreshIcon.classList.add("animate-spin");
+      if (statusBadge) statusBadge.textContent = "Memuat...";
+      if (liveDebug) {
+        liveDebug.textContent = "";
+        liveDebug.classList.add("hidden");
+      }
+
+      try {
+        const data = await ambil(ENDPOINTS[tabKey]);
+        if (activeTab !== tabKey) return;
+
+        const items = tabKey === "live"
+          ? (Array.isArray(data) ? data : extractList(data, tabKey))
+          : extractList(data, tabKey);
+
+        if (tabKey === "jadwal" && liveDebug) {
+          const rootKeys = data && typeof data === "object" ? Object.keys(data).join(", ") : typeof data;
+          const firstKeys = items.length > 0 && items[0] && typeof items[0] === "object" ? Object.keys(items[0]).join(", ") : "-";
+          liveDebug.textContent = `Respons keys: [${rootKeys}] | Item[0] keys: [${firstKeys}]`;
+          liveDebug.classList.remove("hidden");
+        }
+
+        if (items.length === 0) {
+          renderEmpty(TAB_META[tabKey].emptyText);
+        } else {
+          try {
+            if (tabKey === "jadwal") {
+              renderJadwal(items);
+            } else {
+              renderItems(items, tabKey);
+            }
+          } catch (renderErr) {
+            const rMsg = renderErr && renderErr.message ? renderErr.message : String(renderErr);
+            showGlobalError(`Gagal merender tab ${tabKey}: ${rMsg}`);
+            renderError(`Gagal merender data: ${rMsg}`);
+          }
+        }
+        if (statusBadge) statusBadge.textContent = `Total: ${items.length}`;
+      } catch (err) {
+        if (activeTab !== tabKey) return;
+        renderError(err && err.message ? err.message : "Gagal memuat data.");
+        if (statusBadge) statusBadge.textContent = "Error";
+      } finally {
+        isLoading = false;
+        if (refreshIcon) refreshIcon.classList.remove("animate-spin");
+      }
+    }
+
+    /**
+     * Mengambil nilai properti pertama yang tersedia dari beberapa kandidat key.
+     */
+    function pickField(obj, keys, fallback = "") {
+      if (!obj || typeof obj !== "object") return fallback;
+      for (const key of keys) {
+        const parts = key.split(".");
+        let cur = obj;
+        let found = true;
+        for (const p of parts) {
+          if (cur && Object.prototype.hasOwnProperty.call(cur, p) && cur[p] !== null && cur[p] !== undefined && cur[p] !== "") {
+            cur = cur[p];
+          } else {
+            found = false;
+            break;
+          }
+        }
+        if (found) return cur;
+      }
+      return fallback;
+    }
+
+    /**
+     * Escape karakter HTML agar aman dirender ke DOM.
+     */
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /**
+     * Memformat tanggal/waktu secara ramah dibaca.
+     */
+    function formatDate(rawDate) {
+      if (!rawDate) return "";
+      const parsed = new Date(rawDate);
+      if (Number.isNaN(parsed.getTime())) {
+        return String(rawDate);
+      }
+      return parsed.toLocaleString("id-ID", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+
+    /**
+     * Mengubah durasi dari milidetik menjadi format jam dan menit.
+     */
+    function formatDurationMs(ms) {
+      const num = Number(ms);
+      if (!Number.isFinite(num) || num <= 0) return "";
+      const totalMinutes = Math.floor(num / 60000);
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+      if (hours > 0) {
+        return `${hours}j ${minutes}m`;
+      }
+      return `${minutes}m`;
+    }
+
+    /**
+     * Memformat informasi gift pada item recent agar mudah dibaca.
+     */
+    function formatGift(gift) {
+      if (gift === null || gift === undefined || gift === "") return "";
+      if (typeof gift === "number" || typeof gift === "string") {
+        return `${gift}`;
+      }
+      if (typeof gift === "object") {
+        const val = pickField(gift, ["total", "count", "amount", "value", "points", "gold"], "");
+        return val !== "" ? `${val}` : "";
+      }
+      return "";
+    }
+
+    /**
+     * Menampilkan pesan error asli beserta status HTTP.
+     */
+    function renderError(errorMessage) {
+      const area = document.getElementById("content");
+      area.innerHTML = `
+        <div class="rounded-2xl bg-rose-950/30 border border-rose-500/40 p-5 sm:p-6">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0 font-bold">!</div>
+            <div class="min-w-0 flex-1">
+              <h3 class="text-sm sm:text-base font-bold text-rose-300">Gagal memuat data</h3>
+              <p class="text-xs text-rose-200/80 mt-1">Gagal mengambil respons langsung dari server:</p>
+              <pre class="mt-3 p-3 rounded-xl bg-black/50 border border-rose-500/20 text-xs text-rose-200 whitespace-pre-wrap break-words font-mono">${escapeHtml(errorMessage)}</pre>
+              <button
+                type="button"
+                onclick="refreshCurrentTab()"
+                class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-pink-600 hover:bg-pink-500 text-white transition-colors cursor-pointer"
+              >
+                Coba Lagi
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Menampilkan pesan ketika data kosong.
+     */
+    function renderEmpty(message) {
+      const area = document.getElementById("content");
+      area.innerHTML = `
+        <div class="flex flex-col items-center justify-center text-center py-16 px-4 rounded-2xl bg-jkt-card border border-jkt-border">
+          <div class="w-12 h-12 rounded-2xl bg-pink-500/10 border border-pink-500/30 flex items-center justify-center text-pink-400 font-bold text-lg mb-3">48</div>
+          <p class="text-sm sm:text-base font-semibold text-zinc-200">${escapeHtml(message)}</p>
+          <p class="text-xs text-zinc-400 mt-1">Tekan tombol Refresh untuk memeriksa pembaruan data.</p>
+        </div>
+      `;
+    }
+
+    /**
+     * Merender daftar kartu untuk tab Live, Recent, dan Berita.
+     */
+    function renderItems(items, tabKey) {
+      const area = document.getElementById("content");
+      const fallbackImg = "https://placehold.co/600x375/1f1424/f472b6?text=KYN48";
+
+      const cardsHtml = items.map((item) => {
+        const recentType = teks(pickField(item, ["type"], ""));
+        const recentDate = pickField(item, ["live_info.date", "started_at", "created_at", "date"], "");
+        const recentDuration = formatDurationMs(pickField(item, ["live_info.duration", "duration"], ""));
+        const recentGift = teks(formatGift(pickField(item, ["live_info.gift", "gift"], "")));
+        const recentDataId = teks(pickField(item, ["data_id", "id"], ""));
+        const usersName = teks(pickField(item, ["users.name", "users.username", "user.name"], ""));
+        const usersImg = pickField(item, ["users.img", "users.image", "users.avatar", "users.photo"], "");
+
+        const name = teks(pickField(
+          item,
+          ["name", "member_name", "member.name", "user_name", "users.name", "users.username"],
+          ""
+        ));
+        const recentTitleCandidate = teks(pickField(item, ["title", "live_title", "room_title", "name"], ""));
+        const title = tabKey === "recent"
+          ? recentTitleCandidate
+          : (teks(pickField(item, ["title", "headline", "caption", "name", "member_name", "users.name"], "")) || "Tanpa Judul");
+
+        let rawImg = "";
+        if (tabKey === "berita") {
+          const beritaImgField = pickField(
+            item,
+            ["image", "image_url", "thumbnail", "thumbnail_url", "cover", "banner", "photo", "img"],
+            ""
+          );
+          if (beritaImgField && typeof beritaImgField === "object") {
+            rawImg = pickField(beritaImgField, ["url", "src", "href"], "");
+          } else {
+            rawImg = beritaImgField;
+          }
+        } else {
+          rawImg = pickField(
+            item,
+            ["img", "image", "thumbnail", "photo", "avatar", "member.img", "member.image", "users.img", "users.image", "users.avatar"],
+            ""
+          );
+        }
+        const rawDate = pickField(
+          item,
+          ["live_info.date", "started_at", "created_at", "date", "published_at", "timestamp"],
+          ""
+        );
+        let rawUrl = "";
+        if (tabKey === "live") {
+          const list = item && Array.isArray(item.streaming_url_list) ? item.streaming_url_list : [];
+          let m3u8Url = "";
+          let fallbackStreamUrl = "";
+          for (const entry of list) {
+            let candidate = "";
+            if (typeof entry === "string") {
+              candidate = entry.trim();
+            } else if (entry && typeof entry === "object") {
+              candidate = teks(pickField(entry, ["url", "link", "href"], ""));
+            }
+            if (!candidate) continue;
+            if (!fallbackStreamUrl) fallbackStreamUrl = candidate;
+            if (candidate.toLowerCase().includes(".m3u8")) {
+              m3u8Url = candidate;
+              break;
+            }
+          }
+          rawUrl = m3u8Url || fallbackStreamUrl;
+        } else {
+          rawUrl = teks(pickField(item, ["url", "link", "stream_url", "watch_url", "news_url"], ""));
+        }
+
+        const imgSrc = rawImg ? String(rawImg) : (usersImg ? String(usersImg) : fallbackImg);
+        const hasBeritaImg = tabKey !== "berita" || Boolean(rawImg || usersImg);
+        const imgAspectClass = tabKey === "berita" && !hasBeritaImg ? "aspect-[16/6]" : "aspect-[16/10]";
+        const formattedDate = formatDate(rawDate);
+        const headingText = tabKey === "berita" ? title : (name || usersName || title);
+        const subText = tabKey === "berita"
+          ? ""
+          : (name && title && name !== title ? title : "");
+
+        const badgeHtml = tabKey === "live"
+          ? `<div class="flex items-center gap-1.5">
+               <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-pink-600 text-white shadow">
+                 <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+                 LIVE
+               </span>
+               ${recentType ? `<span class="inline-flex items-center px-2 py-1 rounded-full text-[10px] font-semibold uppercase bg-black/60 text-pink-200 border border-pink-500/30 backdrop-blur-sm">${escapeHtml(recentType)}</span>` : ""}
+             </div>`
+          : tabKey === "recent"
+          ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold uppercase bg-pink-500/15 text-pink-300 border border-pink-500/30">
+               ${escapeHtml(recentType || "RECENT")}
+             </span>`
+          : `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-pink-500/15 text-pink-300 border border-pink-500/30">
+               BERITA
+             </span>`;
+
+        const recentMetaHtml = tabKey === "recent"
+          ? `<div class="mt-3 pt-2.5 border-t border-jkt-border/70 flex flex-wrap items-center gap-2 text-[11px] text-zinc-300">
+               ${recentDuration ? `<span class="px-2 py-0.5 rounded-md bg-pink-500/10 text-pink-200 border border-pink-500/20">Durasi: ${escapeHtml(recentDuration)}</span>` : ""}
+               ${recentGift ? `<span class="px-2 py-0.5 rounded-md bg-pink-500/10 text-pink-200 border border-pink-500/20">Gift: ${escapeHtml(recentGift)}</span>` : ""}
+               ${recentDataId ? `<span class="text-zinc-500 ml-auto truncate max-w-[120px]">ID: ${escapeHtml(recentDataId)}</span>` : ""}
+             </div>`
+          : "";
+
+        const displayDate = tabKey === "recent" ? formatDate(recentDate || rawDate) : formattedDate;
+        const safeStreamUrl = escapeHtml(rawUrl).replace(/'/g, "\\'");
+        const safeMemberName = escapeHtml(headingText || "Live Stream").replace(/'/g, "\\'");
+        const safeDataId = escapeHtml(recentDataId).replace(/'/g, "\\'");
+
+        const playbackStatus = teks(pickField(item, ["playback.status"], "")).toLowerCase();
+        const playbackStreamUrl = teks(pickField(item, ["playback.stream_url"], ""));
+        const isReplayReady = playbackStatus === "ready" && Boolean(playbackStreamUrl);
+        const safeReplayUrl = escapeHtml(isReplayReady ? playbackStreamUrl : "").replace(/'/g, "\\'");
+
+        const actionHtml = tabKey === "live"
+          ? `<button type="button" onclick="event.stopPropagation();openLiveModal('${safeStreamUrl}', '${safeMemberName}')" class="mt-4 inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 rounded-xl text-xs font-semibold bg-pink-600/15 hover:bg-pink-600 text-pink-300 hover:text-white border border-pink-500/30 transition-all cursor-pointer">
+               <span>${rawUrl ? "Tonton" : "Stream tidak tersedia"}</span>
+             </button>`
+          : tabKey === "recent"
+          ? (isReplayReady
+              ? `<button type="button" onclick="openRecentReplay('${safeDataId}', '${safeReplayUrl}', '${safeMemberName}')" class="mt-4 inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 rounded-xl text-xs font-semibold bg-pink-600/15 hover:bg-pink-600 text-pink-300 hover:text-white border border-pink-500/30 transition-all cursor-pointer">
+                   <span>Tonton Replay</span>
+                 </button>`
+              : `<button type="button" disabled onclick="openRecentReplay('${safeDataId}', '', '${safeMemberName}')" class="mt-4 inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 rounded-xl text-xs font-semibold bg-zinc-800/70 text-zinc-400 border border-zinc-700 cursor-not-allowed">
+                   <span>Replay sedang pending</span>
+                 </button>`)
+          : (rawUrl
+              ? `<a href="${escapeHtml(rawUrl)}" target="_blank" rel="noopener noreferrer" class="mt-4 inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 rounded-xl text-xs font-semibold bg-pink-600/15 hover:bg-pink-600 text-pink-300 hover:text-white border border-pink-500/30 transition-all">
+                   <span>Buka Tautan</span>
+                   <span aria-hidden="true">&rarr;</span>
+                 </a>`
+              : "");
+
+        const liveCardAttrs = tabKey === "live"
+          ? `role="button" tabindex="0" onclick="openLiveModal('${safeStreamUrl}', '${safeMemberName}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLiveModal('${safeStreamUrl}', '${safeMemberName}');}"`
+          : "";
+        const liveCardCursor = tabKey === "live" ? "cursor-pointer" : "";
+
+        return `
+          <article ${liveCardAttrs} class="group ${liveCardCursor} flex flex-col justify-between rounded-2xl bg-jkt-card hover:bg-jkt-cardHover border border-jkt-border hover:border-pink-500/50 overflow-hidden transition-all duration-200 shadow-sm hover:shadow-lg hover:shadow-pink-500/10">
+            <div>
+              <div class="relative ${imgAspectClass} w-full bg-zinc-900 overflow-hidden">
+                <img
+                  src="${escapeHtml(imgSrc)}"
+                  alt="${escapeHtml(headingText)}"
+                  loading="lazy"
+                  onerror="this.onerror=null;this.src='${fallbackImg}';"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                <div class="absolute top-3 left-3">
+                  ${badgeHtml}
+                </div>
+              </div>
+              <div class="p-4">
+                ${headingText ? `<h3 class="text-sm sm:text-base font-bold text-white line-clamp-2 group-hover:text-pink-300 transition-colors">${escapeHtml(headingText)}</h3>` : ""}
+                ${subText ? `<p class="text-xs text-zinc-400 mt-1 line-clamp-2">${escapeHtml(subText)}</p>` : ""}
+                ${displayDate ? `<p class="text-[11px] text-pink-300/80 mt-2.5 font-medium">${escapeHtml(displayDate)}</p>` : ""}
+                ${recentMetaHtml}
+              </div>
+            </div>
+            ${actionHtml ? `<div class="px-4 pb-4">${actionHtml}</div>` : ""}
+          </article>
+        `;
+      }).join("");
+
+      area.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+          ${cardsHtml}
+        </div>
+      `;
+      appendDomDebug(area);
+    }
+
+    /**
+     * Memformat tanggal jadwal theater ke zona waktu Asia/Jakarta (id-ID).
+     */
+    function formatJakartaDateTime(rawDate) {
+      if (!rawDate) return "";
+      const parsed = new Date(rawDate);
+      if (Number.isNaN(parsed.getTime())) return teks(rawDate);
+      return parsed.toLocaleString("id-ID", {
+        timeZone: "Asia/Jakarta",
+        weekday: "short",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    }
+
+    /**
+     * Merender daftar jadwal theater untuk tab Jadwal.
+     */
+    function renderJadwal(items) {
+      const area = document.getElementById("content");
+      const fallbackImg = "https://placehold.co/600x300/1f1424/f472b6?text=Theater";
+
+      const cardsHtml = items.map((item) => {
+        const title = teks(pickField(item, ["title", "name", "setlist"], "")) || "Show Theater";
+        const dateRaw = pickField(item, ["date", "show_date", "started_at"], "");
+        const dateText = formatJakartaDateTime(dateRaw);
+        const bannerObj = pickField(item, ["schedule_designs.jkt48connect.banner"], null);
+        const bannerStatus = bannerObj && typeof bannerObj === "object" ? teks(bannerObj.status).toLowerCase() : "";
+        const bannerUrl = bannerStatus === "ready" && bannerObj.url ? String(bannerObj.url) : "";
+
+        return `
+          <article class="flex flex-col rounded-2xl bg-jkt-card hover:bg-jkt-cardHover border border-jkt-border hover:border-pink-500/50 overflow-hidden transition-all shadow-sm">
+            ${bannerUrl
+              ? `<div class="relative aspect-[16/9] w-full bg-zinc-900 overflow-hidden">
+                   <img
+                     src="${escapeHtml(bannerUrl)}"
+                     alt="${escapeHtml(title)}"
+                     loading="lazy"
+                     onerror="this.onerror=null;this.src='${fallbackImg}';"
+                     class="w-full h-full object-cover"
+                   />
+                 </div>`
+              : ""}
+            <div class="p-4 flex-1 flex flex-col justify-between">
+              <div>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-pink-500/15 text-pink-300 border border-pink-500/30 mb-2">
+                  Theater
+                </span>
+                <h3 class="text-sm sm:text-base font-bold text-white line-clamp-2">${escapeHtml(title)}</h3>
+              </div>
+              ${dateText ? `<p class="text-xs text-pink-300/90 mt-2.5 font-medium">${escapeHtml(dateText)} WIB</p>` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      area.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">${cardsHtml}</div>`;
+    }
+
+    /**
+     * Memperbarui tampilan tombol tab aktif.
+     */
+    function updateTabStyles() {
+      const tabs = ["live", "recent", "berita", "jadwal", "musik", "youtube"];
+      tabs.forEach((key) => {
+        const btn = document.getElementById(`tab-${key}`);
+        if (!btn) return;
+        if (key === activeTab) {
+          btn.className = "tab-btn shrink-0 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all cursor-pointer bg-pink-600 text-white shadow-md shadow-pink-600/25";
+        } else {
+          btn.className = "tab-btn shrink-0 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold transition-all cursor-pointer bg-jkt-card text-zinc-300 hover:bg-jkt-cardHover hover:text-white border border-jkt-border";
+        }
+      });
+
+      const meta = TAB_META[activeTab];
+      document.getElementById("section-title").textContent = meta.title;
+      document.getElementById("section-meta").textContent = meta.subtitle;
+    }
+
+    /**
+     * Berpindah tab dan memuat datanya.
+     */
+    function switchTab(tabKey) {
+      if (!ENDPOINTS[tabKey]) return;
+      activeTab = tabKey;
+      updateTabStyles();
+      if (tabKey === "musik") {
+        loadMusicData();
+      } else if (tabKey === "youtube") {
+        loadYoutubeData();
+      } else {
+        loadTabData(tabKey);
+      }
+    }
+
+    /**
+     * Memuat ulang data tab yang sedang aktif.
+     */
+    function refreshCurrentTab() {
+      if (activeTab === "musik") {
+        loadMusicData();
+      } else if (activeTab === "youtube") {
+        loadYoutubeData();
+      } else {
+        loadTabData(activeTab);
+      }
+    }
+
+    // Muat tab Live saat halaman pertama kali dibuka
+    document.addEventListener("DOMContentLoaded", () => {
+      updateTabStyles();
+      loadTabData(activeTab);
+
+      // Sinkronisasi lirik karaoke mengikuti waktu audio
+      const audioEl = document.getElementById("music-audio-el");
+      if (audioEl) {
+        audioEl.addEventListener("timeupdate", () => {
+          if (!syncedLyrics.length) return;
+          const currentTime = audioEl.currentTime;
+          let activeIdx = -1;
+          for (let i = 0; i < syncedLyrics.length; i++) {
+            if (currentTime >= syncedLyrics[i].time) {
+              activeIdx = i;
+            } else {
+              break;
+            }
+          }
+          if (activeIdx !== lastActiveLyricIdx) {
+            if (lastActiveLyricIdx >= 0) {
+              const prevEl = document.getElementById(`lyric-line-${lastActiveLyricIdx}`);
+              if (prevEl) {
+                prevEl.className = "text-xs text-zinc-400 transition-colors duration-200";
+              }
+            }
+            if (activeIdx >= 0) {
+              const curEl = document.getElementById(`lyric-line-${activeIdx}`);
+              if (curEl) {
+                curEl.className = "text-xs sm:text-sm font-bold text-pink-400 transition-colors duration-200";
+                curEl.scrollIntoView({ behavior: "smooth", block: "center" });
+              }
+            }
+            lastActiveLyricIdx = activeIdx;
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
